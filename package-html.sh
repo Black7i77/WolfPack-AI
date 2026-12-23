@@ -34,6 +34,6 @@ public class MainActivity extends android.app.Activity {
  }
 }
 JAVA
-sed "s/dev.wolfpack.studio.pack/dev.wolfpack.export.$id/g;s/WolfPack-AI-v0.3.0.apk/$id.apk/g" build-apk.sh > "$tmp/build-apk.sh"
+sed "s/dev.wolfpack.studio.pack/dev.wolfpack.export.$id/g;s/WolfPack-AI-v0.4.0.apk/$id.apk/g" build-apk.sh > "$tmp/build-apk.sh"
 bash "$tmp/build-apk.sh"
 cp "$tmp/build/$id.apk" build/

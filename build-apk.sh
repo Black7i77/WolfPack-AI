@@ -13,7 +13,7 @@ src=app/src/main
 sed 's/<manifest /<manifest package="dev.wolfpack.studio.pack" /' "$src/AndroidManifest.xml" > "$tmp/AndroidManifest.xml"
 "$bt/aapt2" compile --dir "$src/res" -o "$tmp/res.zip"
 "$bt/aapt2" link -I "$android" --manifest "$tmp/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 35 \
-    --version-code 5 --version-name 0.3.0 -A "$src/assets" -o "$tmp/package.apk" "$tmp/res.zip"
+    --version-code 6 --version-name 0.4.0 -A "$src/assets" -o "$tmp/package.apk" "$tmp/res.zip"
 if [[ -n "${ECJ_JAR:-}" ]]; then
   java -jar "$ECJ_JAR" -source 1.8 -target 1.8 -proc:none -bootclasspath "$android:$bt/core-lambda-stubs.jar" -d "$tmp/classes" "$src/java/dev/wolfpack/studio/MainActivity.java"
 else
@@ -33,7 +33,7 @@ if [[ ! -f "$keystore" ]]; then
   (umask 077; keytool -genkeypair -keystore "$keystore" -alias wolfpack -keyalg RSA -keysize 3072 -validity 10000 \
     -dname 'CN=WolfPack AI Prototype' -storepass android -keypass android -noprompt)
 fi
-out=build/WolfPack-AI-v0.3.0.apk
+out=build/WolfPack-AI-v0.4.0.apk
 "$bt/apksigner" sign --ks "$keystore" --ks-key-alias wolfpack --ks-pass pass:android --key-pass pass:android --out "$out" "$tmp/aligned.apk"
 "$bt/zipalign" -c -p 4 "$out"
 "$bt/apksigner" verify --verbose --print-certs "$out"

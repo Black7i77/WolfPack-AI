@@ -162,6 +162,128 @@ const Kit=(()=>{
     document.querySelector('input').oninput=e=>pen.strokeStyle=e.target.value;
     document.querySelector('#reset').onclick=()=>pen.clearRect(0,0,720,720);
   }
+  function arcade(make){
+    const c=document.querySelector('canvas'),g=c.getContext('2d'),panel=document.querySelector('section'),btn=document.querySelector('#start');
+    const box=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+    const disc=(x,y,r,color)=>{g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+    const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+    const s={x:180,t:0,points:0,lives:mods.shield?5:3};
+    const rand=n=>Math.random()*n;
+    let live=false,frame,prev,dir=0,best=0;
+    const stars=Array.from({length:120},()=>[rand(360),rand(540),1+rand(2)]);
+    function finish(title){
+      live=false;best=Math.max(best,s.points);panel.hidden=false;
+      panel.querySelector('h1').textContent=title;
+      panel.querySelector('p').textContent='Score '+s.points+'   •   Best this session '+best;
+      btn.textContent='Play again';
+    }
+    function hit(){if(--s.lives<=0)finish('Run over')}
+    function aim(e){let r=c.getBoundingClientRect();s.x=clamp(360*(e.clientX-r.left)/r.width,20,340)}
+    c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);aim(e)};
+    c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId))aim(e)};
+    document.onkeydown=e=>{dir=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0};
+    document.onkeyup=()=>dir=0;
+    function loop(now){
+      let dt=Math.min(.035,(now-prev)/1000);prev=now;
+      if(window.wpPaused){requestAnimationFrame(loop);return}
+      if(live){s.t+=dt;s.x=clamp(s.x+dir*dt*320,20,340)}
+      let sky=g.createLinearGradient(0,0,0,540);
+      sky.addColorStop(0,'#060a21');sky.addColorStop(1,'#342052');box(0,0,360,540,sky);
+      for(const [x,y,r] of stars)box(x,(y+now*r*.018)%540,r,r,'#b1cafa99');
+      if(live){
+        frame(dt);
+        box(0,0,360,37,'#08091feb');g.font='bold 15px monospace';g.fillStyle=accent;
+        g.fillText('◆ '+s.points,14,24);g.fillText('LIFE '+s.lives,278,24);
+      }
+      requestAnimationFrame(loop);
+    }
+    btn.onclick=()=>{
+      Object.assign(s,{x:180,t:0,points:0,lives:mods.shield?5:3});
+      frame=make({s,g,box,disc,rand,hit,finish,clamp});live=true;panel.hidden=true;
+      document.body.dataset.started='yes';c.focus();
+    };
+    prev=performance.now();requestAnimationFrame(loop);
+  }
+  function salvo({s,g,box,disc,rand,hit,finish}){
+    let shots=[],foes=[],dust=[],cool=0,spawn=0,kills=0,boss=false,attack=0,bullets=[];
+    return dt=>{
+      if(!boss&&(kills>=10||s.t>23)){boss=true;foes=[{x:180,y:90,hp:22,big:true}]}
+      if(!boss&&(spawn-=dt)<=0){spawn=.8/speed;foes.push({x:22+rand(316),y:22,hp:1})}
+      if((cool-=dt)<=0){cool=.17;for(const dx of mods.split?[-80,0,80]:[0])shots.push({x:s.x,y:463,dx})}
+      for(const b of shots){b.y-=dt*460;b.x+=dt*b.dx;box(b.x-2,b.y,4,14,accent)}
+      for(const a of foes){
+        if(a.big){
+          a.x=180+110*Math.sin(s.t*1.7);
+          if((attack-=dt)<0){attack=.8/speed;bullets.push({x:a.x,y:110,v:(s.x-a.x)*.52})}
+          box(82,46,196,4,'#54204c');box(82,46,196*a.hp/22,4,'#ff547c');
+        }else a.y+=dt*speed*(85+s.t*2);
+        let r=a.big?36:14;
+        box(a.x-r,a.y-5,2*r,10,'#ff4f87');box(a.x-r*.5,a.y-r/2,r,r,'#b94bb2');
+        box(a.x-6,a.y-4,12,6,'#ffec98');
+        for(const b of shots)if(b.y>0&&Math.abs(a.x-b.x)<r+2&&Math.abs(a.y-b.y)<r*.65+6){
+          b.y=-40;a.hp--;s.points+=10;
+          for(let k=0;k<9;k++)dust.push({x:a.x,y:a.y,v:rand(180)-90,w:rand(180)-90,t:.32});
+          if(!a.hp){kills++;if(a.big){s.points+=500;finish('Sector clear');return}break}
+        }
+        if(a.hp&&Math.abs(a.y-477)<19&&Math.abs(a.x-s.x)<25){hit();a.hp=0}
+      }
+      for(let b of bullets){b.x+=dt*b.v;b.y+=dt*205;disc(b.x,b.y,6,'#ffaf65');if(Math.hypot(b.x-s.x,b.y-477)<19){hit();b.y=600}}
+      for(let p of dust){p.x+=dt*p.v;p.y+=dt*p.w;p.t-=dt;disc(p.x,p.y,2,'#ffb874')}
+      dust=dust.filter(p=>p.t>0);bullets=bullets.filter(b=>b.y<540);foes=foes.filter(a=>a.hp&&a.y<540);shots=shots.filter(b=>b.y>0);
+      box(s.x-3,490,6,12+rand(10),'#ffa84a');
+      g.fillStyle=accent;g.beginPath();g.moveTo(s.x,454);g.lineTo(s.x+21,494);g.lineTo(s.x,487);g.lineTo(s.x-21,494);g.fill();disc(s.x,476,5,'white');
+    }
+  }
+  function sprint({s,box,disc,rand,hit,finish,clamp}){
+    let traffic=[],next=0,distance=0;
+    function car(x,y,color){
+      box(x-16,y-28,32,56,color);box(x-13,y-16,26,27,'#131530');
+      box(x-10,y-9,20,15,color);for(let k of [-12,7]){box(x+k,y-26,5,4,'#fff');box(x+k,y+22,5,4,'#ff4354')}
+    }
+    return dt=>{
+      let v=speed*(185+s.t*4);distance+=dt*v;s.x=clamp(s.x,62,298);
+      box(36,0,288,540,'#17182e');
+      for(let x of [37,319])box(x,0,4,540,'#ff69b5');
+      for(let y=distance%74-74;y<540;y+=74){
+        for(let x of [131,227])box(x,y,3,39,'#707091');
+        for(let x of [17,339])box(x,y,4,26,accent)
+      }
+      if((next-=dt)<0){next=205/v;traffic.push({x:84+96*Math.floor(rand(3)),y:-32,coin:rand(1)<.35})}
+      for(const a of traffic){
+        a.y+=dt*v;
+        if(a.coin){disc(a.x,a.y,13,'#ffd884');disc(a.x,a.y,7,'#d38525')}else car(a.x,a.y,'#ed5c87');
+        if(Math.abs(a.y-455)<(a.coin?35:53)&&Math.abs(s.x-a.x)<30){if(a.coin)s.points+=50;else hit();a.gone=true}
+        if(a.y>570){s.points+=5;a.gone=true}
+      }
+      traffic=traffic.filter(a=>!a.gone);car(s.x,455,accent);
+      box(0,38,360*Math.min(1,distance/7000),4,accent);if(distance>=7000&&s.lives)finish('Finish line');
+    }
+  }
+  function rebound({s,box,disc,hit,finish,clamp}){
+    let x=180,y=400,vx=133,vy=-218,tiles=[],w=mods.wide?118:80;
+    for(let i=0;i<42;i++)tiles.push({x:13+i%7*48,y:75+Math.floor(i/7)*24,color:[accent,'#ff85b0','#fcd782'][i%3]});
+    return dt=>{
+      s.x=clamp(s.x,w/2,360-w/2);x+=vx*dt*speed;y+=vy*dt*speed;
+      if(x<7||x>353){vx=-vx;x=clamp(x,7,353)}
+      if(y<47)vy=Math.abs(vy);
+      if(y>=473&&y<492&&vy>0&&Math.abs(x-s.x)<w/2+5){vy=-Math.abs(vy);vx=330*(x-s.x)/w}
+      if(y>547){hit();x=s.x;y=420;vy=-218;vx=133}
+      for(const b of tiles){
+        box(b.x,b.y,44,19,b.color);box(b.x,b.y,44,3,'#ffffff60');
+        if(Math.abs(x-b.x-22)<27&&Math.abs(y-b.y-9)<15){b.dead=true;vy=-vy;s.points+=25;break}
+      }
+      tiles=tiles.filter(b=>!b.dead);if(!tiles.length)finish('Board cleared');
+      box(s.x-w/2,480,w,10,accent);disc(x,y,12,'#ffffff33');disc(x,y,7,'white')
+    }
+  }
+  const games=[
+    ['salvo','Nova Siege','Space shooter',/shoot|laser|boss battle|galactic war|invader|blaster|space combat|enemy ship/i,'cyan','Drag to steer. Auto-fire through the wave and defeat the mothership.',salvo,'Build a space shooter with a triple laser and shields.'],
+    ['sprint','Midnight Circuit','Road racer',/\b(race|racer|racing|traffic|highway|driving|cars?)\b/i,'mint','Drag to steer. Dodge traffic, collect coins and cross the finish line.',sprint,'Build a fast car racing game with shields.'],
+    ['rebound','Prism Drop','Brick breaker',/brick|breakout|paddle|rebound/i,'pink','Drag the paddle. Clear all 42 bricks without dropping the ball.',rebound,'Make an easy brick breaker with a wide paddle.']
+  ].map(([id,name,kind,key,color,hint,run,prompt])=>({id,name,kind,key,default:color,hint,run,prompt,arcade:true,icon:id==='salvo'?'rocket':id==='sprint'?'bolt':'grid',
+    html:'<canvas width="360" height="540" tabindex="0" aria-label="'+kind+'"></canvas><section><small>WOLF STUDIO • '+kind.toUpperCase()+'</small><h1>@title</h1><p>'+hint+'</p><button id="start">Play</button></section>',
+    css:'body{background:#060a21}main{position:relative;width:min(100vw,66.66vh);padding:0}canvas{width:100%;display:block;touch-action:none;outline:none}section{position:absolute;top:50%;transform:translateY(-50%);left:6%;width:88%;padding:24px 15px;border:1px solid #ffffff38;border-radius:24px;background:#14132bea}small{display:block;color:var(--accent);letter-spacing:2px;margin-bottom:18px}button{width:80%}',
+    checks:'const b=q("#start");b.click();return [!!q("canvas").getContext("2d"),document.body.dataset.started==="yes" && q("section").hidden]',labels:['Canvas ready','Play starts '+kind]}));
   const modes=[
     {id:'space',name:'Orbit Rush',kind:'Space game',icon:'rocket',hint:'Speed and ship colour',prompt:'Build a space game with a purple ship that dodges asteroids.',key:/space|asteroid|rocket|alien|galax|cosmo|dodge|starship|orbit|spaceship/i,default:'purple',run:space,
     html:'<canvas width="360" height="540" tabindex="0" aria-label="Space game"></canvas><div id="score">SCORE &nbsp; <b id="points">0</b></div><section><h1>@title</h1><p>Drag the ship to dodge asteroids.</p><button id="start">Launch</button></section>',
@@ -184,9 +306,16 @@ const Kit=(()=>{
     css:'canvas{background:#0a0a19;display:block;border:1px solid #363150;border-radius:16px;width:100%;margin:20px 0;touch-action:none}input{vertical-align:middle;width:60px;height:46px;padding:4px}',
     checks:'const c=q("canvas").getContext("2d");c.fillRect(0,0,1,1);let ink=c.getImageData(0,0,1,1).data[3];q("#reset").click();return [!!ink,!c.getImageData(0,0,1,1).data[3]]',labels:['Ink appears on canvas','Clear removes ink']}
   ];
+  modes.push(...games);
   function plan(prompt,choice){
-    let t=prompt.toLowerCase(),m=modes.find(x=>x.id===choice)||modes.find(x=>x.key.test(t));
-    if(!m&&/^(?:make|build|create)?\s*(?:me )?(?:a )?(?:fun )?game[.!]?$/.test(t))m=modes[0];
+    let t=prompt.toLowerCase().replace(/["“][^"”]*["”]/g,'');
+    let m=modes.find(x=>x.id===choice);
+    if(!m){
+      if(/\b(3d|multiplayer|open world|rpg|platformer|chess|football|zombies?|minecraft|snake|fps|first.person)\b/.test(t))return null;
+      const matches=games.filter(x=>x.key.test(t));
+      if(matches.length>1)return null;
+      m=matches[0]||modes.slice(1,5).find(x=>x.key.test(t))||(/\b(space|asteroids?|rocket|alien|galaxy|starship|orbit|spaceship)\b/.test(t)?modes[0]:null);
+    }
     if(!m)return null;
     let name=prompt.match(/["“]([^"”\n]{1,38})["”]/)?.[1]||prompt.match(/(?:called|named)\s+([^.,!\n]{1,38})/i)?.[1]?.split(/\s+with\s+/i)[0]||m.name;
     name=name.trim().slice(0,38)||m.name;
@@ -194,7 +323,9 @@ const Kit=(()=>{
     const color=t.match(new RegExp('\\b('+Object.keys(colors).join('|')+')\\b'))?.[1]||m.default;
     const speed=/hard|fast|difficult/.test(t)?1.45:/easy|slow|relax/.test(t)?.72:1;
     const detail=({space:(speed>1?'Fast':speed<1?'Slow':'Normal')+' flight, '+color+' ship',clock:minutes+' min, '+color+' dial',memory:(speed>1?8:speed<1?4:6)+' pairs, '+color+' cards',tasks:color+' accents',pad:color+' ink'})[m.id];
-    return {id:m.id,name,minutes,color,speed,accent:colors[color],summary:m.kind+' · '+detail+'. One HTML file with touch controls.'};
+    const mods={shield:!!m.arcade&&/\b(shields?|extra lives)\b/.test(t),split:m.id==='salvo'&&/triple|spread|three lasers/.test(t),wide:m.id==='rebound'&&/wide|big paddle/.test(t)};
+    const specs=[m.hint,speed>1?'Fast':speed<1?'Easy':'Normal',mods.shield?'5 lives':'3 lives',mods.split?'Triple laser':'',mods.wide?'Wide paddle':''].filter(Boolean).join(' · ');
+    return {id:m.id,name,minutes,color,speed,mods,accent:colors[color],summary:m.kind+' · '+(m.arcade?specs:detail)+'. One HTML file with touch controls.'};
   }
   function* write(p){
     const m=modes.find(x=>x.id===p.id), title=escapeText(p.name);
@@ -203,9 +334,10 @@ const Kit=(()=>{
     yield m.css.replaceAll('}','}\n')+'</style>\n</head>\n<body>\n<main>\n';
     yield m.html.replaceAll('><','>\n<').replaceAll('@minutes',p.minutes).replaceAll('@accent',p.accent).replaceAll('@title',()=>title)+'\n</main>\n';
     yield '<script>\n"use strict";\nconst accent = "'+p.accent+'";\nlet minutes = '+p.minutes+';\nconst speed = '+p.speed+';\n';
+    if(m.arcade)yield 'const mods='+JSON.stringify(p.mods)+';\n'+arcade.toString()+'\n';
     const lines=m.run.toString().split('\n');
     for(let i=0;i<lines.length;i+=5)yield lines.slice(i,i+5).join('\n')+'\n';
-    yield m.id+'();\n</script>\n</body>\n</html>';
+    yield (m.arcade?'arcade('+m.id+')':m.id+'()')+';\n</script>\n</body>\n</html>';
   }
   function check(source){
     const doc=new DOMParser().parseFromString(source,'text/html');

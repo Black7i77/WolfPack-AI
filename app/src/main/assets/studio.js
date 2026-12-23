@@ -253,12 +253,12 @@ function review(p){
   sheet('Hunter’s checks','<h2>'+esc(p.name)+'</h2>'+tests(p)+(p.review?report(p.review):'')+'<p>'+(p.example||p.id==='custom'?'These checks inspect the HTML structure. Test the behaviour yourself in Preview.':'Hunter also ran two control checks on this template. Try it in Preview before sharing.')+'</p>'+button('preview','Preview','play','primary wide'));
 }
 function templates(reason=false){
-  let txt=reason?'That brief doesn’t match an offline template. Choose one below or connect your own AI server.':'Choose a starting point. Offline builds recognise these five types. Try a colour, a name in quotes, easy or hard, or a timer length in minutes.';
+  let txt=reason?'That brief doesn’t match an offline template. Choose one below or connect your own AI server.':'Choose a starting point. Offline builds recognise these project types. Try a colour, a name in quotes, easy or hard, or a timer length in minutes.';
   sheet('Templates','<p>'+txt+'</p>'+Kit.modes.map(m=>option('template_'+m.id,m.kind,m.hint,m.icon)).join('')+button('mode','Build mode','gear','secondary wide'));
 }
 function mode(){
   sheet('Build mode','<p>Choose how the pack works on each brief.</p>'+
-    option('offline','Offline templates'+(!session?'  ·  Active':''),'Five customisable starters. No account or API calls.','local')+
+    option('offline','Offline templates'+(!session?'  ·  Active':''),'Eight customisable starters. No account or API calls.','local')+
     option('setup','Connected AI'+(session?'  ·  Active':''),'Use your own WolfPack server for custom projects.','cloud')+
     (session?button('offline','Disconnect server','close','danger wide'):''));
 }
@@ -277,11 +277,11 @@ function updateMode(){
 function settings(){
   sheet('Settings',option('lab_py','Code lab','Python, C++ and JavaScript scratchpads','code')+option('gh','GitHub upload','Choose a repository in your browser','folder')+option('mode','Build mode',session?'Connected AI · session only':'Offline templates · no API calls',session?'cloud':'local')+
     '<label class="choice">'+ico('spark')+'<span class="grow"><b>Office animation</b><small>City lights, typing and blinking</small></span><input id="motion" type="checkbox" '+(motion?'checked':'')+'></label>'+
-    (store.get('draft','')&&!editProject&&!job?option('restoreDraft','Restore draft','Open saved code','code'):'')+option('about','About WolfPack AI','Android prototype · v0.3.0','code'));
+    (store.get('draft','')&&!editProject&&!job?option('restoreDraft','Restore draft','Open saved code','code'):'')+option('about','About WolfPack AI','Android prototype · v0.4.0','code'));
   $('#motion').onchange=e=>{motion=e.target.checked;store.set('motion',motion);animate()};
 }
 function about(){
-  sheet('WolfPack AI v0.3.0','<h3>Offline templates</h3><p>Alpha reads keywords, Shadow assembles a local starter, and Hunter checks the actual file. These roles run as code on your phone.</p><h3>Connected AI</h3><p>Three separate model calls handle planning, coding and review through a server you control. No ChatGPT sign-in is used.</p><h3>Your files</h3><p>Projects live on this device. Preview sessions reset when you leave. Export a copy before clearing storage or uninstalling the app. A saved file runs outside the preview sandbox.</p><h3>Type</h3><p>DM Sans, DM Mono and Space Grotesk. SIL Open Font License 1.1. Full licences are bundled in the app.</p>');
+  sheet('WolfPack AI v0.4.0','<h3>Offline templates</h3><p>Alpha reads keywords, Shadow assembles a local starter, and Hunter checks the actual file. These roles run as code on your phone.</p><h3>Connected AI</h3><p>Three separate model calls handle planning, coding and review through a server you control. No ChatGPT sign-in is used.</p><h3>Your files</h3><p>Projects live on this device. Preview sessions reset when you leave. Export a copy before clearing storage or uninstalling the app. A saved file runs outside the preview sandbox.</p><h3>Type</h3><p>DM Sans, DM Mono and Space Grotesk. SIL Open Font License 1.1. Full licences are bundled in the app.</p>');
 }
 function projectActions(p){
   selected=p;
@@ -299,7 +299,7 @@ function activity(p,step=3){
   ];
   return '<div class="activity">'+crew.map((w,i)=>'<button data-wolf="'+i+'"><b style="color:'+colour(i)+'">'+w.name+'</b><span>'+esc(messages[i])+'</span>'+ico('right')+'</button>').join('')+'</div>';
 }
-function home(){speak();
+function home(){speak();$('#mixbar').hidden=!!job;
   const w=$('#work'),busy=!!job,summary=busy||showResult;
   $('#brief').hidden=summary;w.hidden=!summary;$('#recents').hidden=busy;
   if(!summary){w.innerHTML='';return}
@@ -389,7 +389,7 @@ function startBuild(){
     build(prompt,p);
   }
 }
-async function build(prompt,plan=null){
+async function build(prompt,plan=null,base=null){
   if(job)return;
   const j={key:key(),prompt,remote:!plan,step:0,source:'',summary:'',name:plan?.name||'AI build',accent:plan?.accent||'#b99bff',id:plan?.id||'custom',kind:plan?Kit.modes.find(m=>m.id===plan.id).kind:'AI project'};
   job=j;showResult=false;$('#idea').blur();$('#office').scrollTop=0;refreshJob(j);
@@ -412,7 +412,7 @@ async function build(prompt,plan=null){
       }
     }else{
       let stamp=0;
-      let code=await ask('shadow',{prompt,plan:j.summary},s=>{
+      let code=await ask('shadow',base?{prompt,plan:j.summary,base}:{prompt,plan:j.summary},s=>{
         if(job!==j)return;j.source+=s;
         if(performance.now()-stamp>170){stamp=performance.now();refreshJob(j)}
       });
@@ -459,6 +459,7 @@ function newBuild(){
 }
 function route(action){
   if(!action)return;
+  if(action.startsWith('game_')){dismiss();newBuild();$('#idea').value=Kit.modes.find(m=>m.id===action.slice(5)).prompt;resizeIdea();return}
   if(action.startsWith('lab_')){lab(action.slice(4));return}
   if(action.startsWith('template_')){
     const mode=Kit.modes.find(x=>x.id===action.slice(9));dismiss();$('#idea').value=mode.prompt;resizeIdea();return;
@@ -474,6 +475,12 @@ function route(action){
       if(!send({type:'github',text:repo}))notify('Open in the Android app');break;
     }
     case 'floor':seats=seats[0]===0?[3,0,4]:[0,1,2];$('#floor').textContent=seats[0]===0?'Review ↗':'Studio ↙';desks();break;
+    case 'mix':mixer();break;
+    case 'games':gamesMenu();break;
+    case 'demoMix':demoMix();break;
+    case 'importJS':{const src=store.get('lab_js','');if(src)$('#logic').value=src;else notify('Save JavaScript in Code lab first.');break}
+    case 'merge':combine(false);break;
+    case 'mixAI':combine(true);break;
     case 'talk':chat();break;
     case 'restoreDraft':if(job||editProject)return;dismiss();tabs('code');startEditing();$('#editing').value=store.get('draft','');$('#editing').oninput();break;
     case 'reviews':reviews();break;
@@ -617,4 +624,46 @@ function lab(ext='py'){
 }
 function github(){
  sheet('GitHub upload','<p>Export your file first. Enter an existing repository to open its main branch upload page. Choose the file and confirm the commit on GitHub. No code is sent automatically.</p><input id="repo" placeholder="owner/repository">'+button('openRepo','Open GitHub','right','primary wide'));
+}
+
+function gamesMenu(){
+ if(job||editProject)return;
+ const ids=['salvo','sprint','rebound','space','memory'];
+ sheet('Game library','<p>Pick a game to fill in a new brief. Offline builds use presets. Try “triple laser”, “wide paddle” or “shields” in the new arcade games.</p>'+ids.map(id=>{
+ const m=Kit.modes.find(x=>x.id===id);
+ return option('game_'+id,m.kind,id==='space'?'Steer through asteroids. No weapons.':m.hint,m.icon)
+ }).join(''));
+}
+function mixer(){
+ if(job||editProject)return;
+ sheet('Mix code','<div id="mixbox"><p>Choose a project. Your original stays unchanged. Only use code you trust.</p><select id="base" aria-label="Base project">'+all().map((p,i)=>'<option value="'+i+'" '+(p===current?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>'+
+ button('demoMix','Try a pause button','play','secondary wide')+
+ '<label>HTML fragment<textarea id="frag" maxlength="16000" placeholder="Buttons or other elements"></textarea></label><label>CSS<textarea id="styles" maxlength="16000" placeholder="Styles for the new elements"></textarea></label><label>JavaScript<textarea id="logic" maxlength="24000" placeholder="Events and game logic"></textarea></label>'+
+ button('importJS','Load Code lab JavaScript','code','secondary wide')+
+ button('merge','Combine offline as a copy','plus','primary wide')+
+ (session?'<label>Instructions for Shadow<textarea id="change" maxlength="800" placeholder="Explain how the pieces should work together"></textarea></label>'+button('mixAI','Review AI request','cloud','secondary wide'):'<p>Connect a v0.4 relay from Build mode to ask Shadow to integrate your code with AI.</p>')+'</div>','mix');
+}
+function demoMix(){
+ $('#frag').value='<button id="wpPause">Pause</button>';
+ $('#styles').value='#wpPause{position:fixed;bottom:8px;right:8px;z-index:10;font:600 13px system-ui;background:#24213b;color:white;padding:10px 16px;border:1px solid #8e88cf;border-radius:30px}';
+ $('#logic').value="const pause=document.querySelector('#wpPause');\npause.onclick=()=>{window.wpPaused=!window.wpPaused;pause.textContent=window.wpPaused?'Resume':'Pause'};";
+ notify('Pause works on the new arcade games.',1100);
+}
+function combine(ai){
+ const p=all()[Number($('#base').value)],html=$('#frag').value.trim(),css=$('#styles').value.trim(),js=$('#logic').value.trim();
+ if(!p||job)return;
+ if(!html&&!css&&!js&&!ai){notify('Add some code first.');return}
+ if(/<\/?script\b|<\/?style\b/i.test(html)||/<\/style/i.test(css)||/<\/script/i.test(js)){notify('Use separate fields without script or style tags.');return}
+ if(js.includes('window.wpPaused')&&!p.source.includes('if(window.wpPaused)')&&!ai){notify('Choose a v0.4 shooter, racer or brick breaker.');return}
+ const end=p.source.toLowerCase().lastIndexOf('</body>');
+ const source=p.source.slice(0,end<0?undefined:end)+'\n<style>\n'+css+'\n</style>\n'+html+'\n<script>\n(()=>{\n'+js+'\n})();\n</script>\n'+(end<0?'':p.source.slice(end));
+ if(source.length>180000){notify('Combined project exceeds 180,000 characters.');return}
+ if(ai&&session){
+   const prompt=$('#change').value.trim()||'Integrate these additions into the project. Keep existing gameplay and controls.';
+   sheet('Send project to AI?',report(prompt)+'<p>Send the full source of '+esc(p.name)+' and all three additions ('+source.length+' characters) to '+esc(session.url)+' and its model. Remove secrets first. Up to three calls may cost money.</p>'+button('sendMix','Send and build a copy','cloud','primary wide')+button('close','Cancel','','secondary wide'));
+   $('[data-act=sendMix]').onclick=()=>{dismiss();build(prompt,null,source)};
+   return;
+ }
+ const copy={key:key(),id:'custom',kind:'Code mix',name:p.name.slice(0,31)+' remix',date:Date.now(),source,summary:'HTML, CSS and JavaScript combined locally. Structure checks only. Review before running.',prompt:'Mix code',accent:p.accent,checks:Kit.check(source)};
+ clearTimeout(notice);$('#toast').classList.remove('show');dismiss();saveProject(copy);showResult=true;home();$('#office').scrollTop=0;
 }

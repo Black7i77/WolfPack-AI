@@ -164,3 +164,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:#10111e}
 .line b{display:block;font-size:13px}
 #talk b{margin-right:4px}
 #scratch{display:block;width:100%;height:30vh;background:#0d1020;color:#c7efff;padding:12px;font:14px monospace;border:1px solid #56497d;border-radius:12px}
+#mixbar{margin:12px 0 0;flex-wrap:wrap}
+#mixbar .link{font-size:14px}
+#mixbox textarea{display:block;background:#0a0e1c;color:#ccf4ff;border:1px solid #454362;width:100%;height:86px;font:13px monospace;border-radius:12px;margin:5px 0 12px;padding:10px}
+#mixbox select{background:#22213c;color:white;border:1px solid #575475;width:100%;border-radius:12px;padding:12px;margin-bottom:14px}

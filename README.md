@@ -1,22 +1,36 @@
-# WolfPack AI · v0.3.0
+# WolfPack AI · v0.4.0
 
 **Wolf Studio** · Android 8.0+ · Experimental build
 
 Build a small game on your phone, watch the wolves plan and test it, then open the code and change it yourself.
 
-[Download the Android APK](https://github.com/Black7i77/WolfPack-AI/raw/refs/heads/main/downloads/WolfPack-AI-v0.3.0.apk) · [SHA-256 checksum](SHA256SUMS) · [Report a bug](https://github.com/Black7i77/WolfPack-AI/issues)
+[Download the Android APK](https://github.com/Black7i77/WolfPack-AI/raw/refs/heads/main/downloads/WolfPack-AI-v0.4.0.apk) · [SHA-256 checksum](SHA256SUMS) · [Report a bug](https://github.com/Black7i77/WolfPack-AI/issues)
 
-<p><img src="screenshots/WolfPack-Review.png" width="310" alt="Luna, Alpha and Ghost in the review office"> <img src="screenshots/WolfPack-Chat.png" width="310" alt="Star Dash test results in pack chat"></p>
+[Previous APK · v0.3.0](https://github.com/Black7i77/WolfPack-AI/raw/refs/heads/main/downloads/WolfPack-AI-v0.3.0.apk) · [Non-Commercial Licence 1.0](LICENSE)
 
-Try **Star Dash** first. Keep Offline selected, tap **Start build**, then **Preview**. Offline projects use templates. Connected AI requires a separate relay.
+## New in v0.4.0
 
-This prototype is signed with a test certificate. Browser checks and relay tests passed. Physical device testing of this version is pending. If you report a bug, please include your Android version and what you tapped. Keep tokens and private code out of screenshots.
+Open **Game library** to choose a shooter, racer or brick breaker. Use **Mix code** to add HTML, CSS and JavaScript to a copy. Try the pause button example on any of the three new games.
+
+<p><img src="screenshots/Nova-Siege.png" width="30%" alt="Nova Siege space shooter"> <img src="screenshots/Midnight-Circuit.png" width="30%" alt="Midnight Circuit road racer"> <img src="screenshots/Prism-Drop.png" width="30%" alt="Prism Drop brick breaker"></p>
+
+Offline builds use presets. Connected remixing requires the updated relay. The three games passed browser checks, including pause and resume. The AI handoff was tested with a mock server. Physical Android testing is pending.
 
 ## Explore the office
+
+<p><img src="screenshots/WolfPack-Review.png" width="310" alt="Luna, Alpha and Ghost in the review office"> <img src="screenshots/WolfPack-Chat.png" width="310" alt="Star Dash test results in pack chat"></p>
 
 Tap Review above the desks to switch offices. Tap the speech bubble to see the conversation. The banter is scripted. Build status and counts come from the current project. Connected builds display model output separately. Luna and Ghost use local pattern checks. Turn off Office animation to pause rotating speech.
 
 Settings includes Code lab for editing and exporting Python, C++ and JS text. Run these externally. GitHub upload opens the main branch upload page of a repository you specify. Review files before committing. Editor drafts are stored locally and can be recovered on relaunch. Do not enter secrets.
+
+## Mix code
+
+Game library fills in the brief. Offline mode matches keywords to presets and supports a limited set of modifiers. It does not implement arbitrary new rules. A plain space game dodges asteroids. Ask for a shooter to fight enemies.
+
+Build one of the three new arcade games, then open Mix code and choose Try a pause button. Select Combine offline as a copy, review the code, then use Preview and Run in sandbox. The mixer inserts HTML, CSS and JavaScript into a copy. It does not resolve conflicts. Python and C++ scratchpads remain separate. Never run untrusted snippets. Exported files run outside the app sandbox when opened externally.
+
+Connected remixing requires this version of relay/server.py. The confirmation covers sending the full selected project and additions to the relay and model. Remove secrets and private data first. Alpha receives the brief, Shadow receives the combined source and plan, and Hunter reviews the generated output. Model context limits can prevent large remixes. Keep your original.
 
 ## Local relay option
 
@@ -30,10 +44,10 @@ A small Android coding studio with an animated office. Alpha plans, Shadow write
 
 ## First flight
 
-1. Install the prototype APK on an Android device with a current Android System WebView. The minimum is Android 8.0 (API 26). The package name is `dev.wolfpack.studio`.
-2. Leave the mode set to **Offline**. Tap **Start build** on the prefilled Star Dash brief.
+1. Install the prototype APK on an Android device with a current Android System WebView. The minimum is Android 8.0 (API 26). The package name is `dev.wolfpack.studio.pack`.
+2. Leave the mode set to **Offline**. Tap **Start build** on the prefilled Nova Siege brief.
 3. Tap a wolf or **Code** to follow the work. Tap **Build log** after the build to revisit each handoff.
-4. Open **Preview**, choose **Launch** and drag the ship left and right. The expand icon hides the app bars.
+4. Open **Preview**, choose **Play** and drag the ship left and right. The expand icon hides the app bars.
 5. Open **Code** to edit a copy, copy the text or save an HTML file with the download icon. Use **Projects** to open, rename, paste or remove files.
 
 This is a prototype signed with a test certificate. A rebuild using a different certificate cannot install over this copy. Export projects before uninstalling or clearing app storage.
@@ -44,6 +58,9 @@ The three roles use local rules, code templates and actual checks. No model is b
 
 | Starter | Example brief |
 | --- | --- |
+| Space shooter | Make a cyan space shooter with triple lasers and shields. |
+| Road racer | Build a fast car racing game with extra lives. |
+| Brick breaker | Make a pink brick breaker with a wide paddle. |
 | Space game | Build an easy space game called “Star Dash” with a blue ship. |
 | Focus timer | Make a 7 minute green focus timer. |
 | Task list | Create a purple to-do list named “My week”. |
