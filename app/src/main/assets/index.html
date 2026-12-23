@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-src 'self' about: blob:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none';">
+<meta name="theme-color" content="#0b0c17">
+<title>WolfPack AI</title>
+<link rel="stylesheet" href="studio.css">
+<script defer src="office.js"></script>
+<script defer src="builders.js"></script>
+<script defer src="studio.js"></script>
+</head>
+<body>
+<div id="shell">
+  <header>
+    <div class="brand">
+      <img src="wolf.png" width="40" height="40" alt="" style="border-radius:30%">
+      <span>WolfPack <b>AI</b></span>
+    </div>
+    <span class="fill"></span>
+    <button id="mode" data-act="mode" aria-label="Build mode"><i></i><span>Offline</span><s data-i="down"></s></button>
+    <button class="icon" data-act="settings" aria-label="Settings"><s data-i="gear"></s></button>
+  </header>
+  <main>
+    <section id="office" class="view">
+      <div id="scene">
+        <canvas id="hq" width="240" height="142" aria-hidden="true"></canvas>
+        <div id="desks"></div>
+        <button id="talk" data-act="talk"></button>
+        <button id="floor" data-act="floor">Review ↗</button>
+      </div>
+      <div class="padded" id="home">
+        <form id="brief">
+          <h1>What should we build?</h1>
+          <div class="composer">
+            <textarea id="idea" rows="2" maxlength="800" autocomplete="off" aria-label="Describe your project" placeholder="Describe a project for the pack…">Build a space game called “Star Dash” with a blue ship.</textarea>
+            <div class="row">
+              <button type="button" class="textbtn" data-act="templates"><s data-i="grid"></s>Templates<s data-i="down"></s></button>
+              <button class="primary" id="build" type="submit"><s data-i="bolt"></s><span>Start build</span></button>
+            </div>
+          </div>
+        </form>
+        <div id="work" hidden aria-live="polite"></div>
+        <div class="sectionTitle"><h2>Project review</h2><button class="link" data-act="reviews">Luna + Ghost ↗</button></div>
+        <div id="recents">
+          <div class="sectionTitle"><h2>Recent projects</h2><button class="link" data-act="projects">View all <s data-i="right"></s></button></div>
+          <div id="recentList"></div>
+        </div>
+      </div>
+    </section>
+    <section id="code" class="view column" hidden>
+      <div class="titlebar"><div class="grow"><h1 id="codeName"></h1><small id="codeSummary"></small></div>
+        <button class="icon" data-act="copy" aria-label="Copy code"><s data-i="copy"></s></button>
+        <button class="icon" data-act="export" aria-label="Export HTML"><s data-i="download"></s></button>
+      </div>
+      <div class="filebar"><s data-i="html"></s>index.html<span id="lineCount"></span>
+        <span class="fill"></span>
+        <button class="link" data-act="edit" id="edit"><s data-i="pen"></s>Edit</button>
+        <button class="link" data-act="cancelEdit" id="cancelEdit" hidden>Cancel</button>
+        <button class="link" data-act="saveEdit" id="saveEdit" hidden>Save copy</button>
+      </div>
+      <div id="editor"><pre id="source" tabindex="0" aria-label="Source code"></pre>
+        <textarea id="editing" hidden aria-label="Edit project source" spellcheck="false" autocorrect="off" autocapitalize="off" wrap="off" maxlength="180000"></textarea>
+      </div>
+      <div id="codeActions" class="actionbar"></div>
+    </section>
+    <section id="preview" class="view column" hidden>
+      <div class="titlebar"><div class="grow"><h1 id="previewName"></h1><small id="previewInfo"></small></div>
+        <button class="icon" data-act="refresh" aria-label="Restart preview"><s data-i="restart"></s></button>
+        <button class="icon" data-act="export" aria-label="Export HTML"><s data-i="download"></s></button>
+        <button class="icon" data-act="expand" aria-label="Toggle full screen"><s data-i="expand"></s></button>
+      </div>
+      <div id="stage"></div>
+    </section>
+    <section id="projects" class="view padded" hidden>
+      <div class="sectionTitle"><h1>Projects</h1><button class="primary" data-act="new"><s data-i="plus"></s>New build</button></div>
+      <div id="list"></div><button class="secondary wide" data-act="paste"><s data-i="code"></s>Paste HTML</button>
+    </section>
+  </main>
+  <nav aria-label="Workspace">
+    <button data-tab="office" class="on"><s data-i="office"></s>Office</button>
+    <button data-tab="code"><s data-i="code"></s>Code</button>
+    <button data-tab="preview"><s data-i="play"></s>Preview</button>
+    <button data-tab="projects"><s data-i="folder"></s>Projects</button>
+  </nav>
+</div>
+<div id="backdrop" hidden>
+  <section id="drawer" role="dialog" aria-modal="true" aria-labelledby="heading">
+    <div class="handle"></div>
+    <div class="titlebar"><h1 id="heading"></h1><span class="fill"></span><button class="icon" data-act="close" aria-label="Close"><s data-i="close"></s></button></div>
+    <div id="body"></div>
+  </section>
+</div>
+<div id="toast" role="status"></div>
+</body>
+</html>
